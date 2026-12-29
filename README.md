@@ -4,6 +4,10 @@ A local infrastructure lab for learning cloud networking and virtual machines wi
 
 ![Illustrative local cloud lab: Lab and Career modes with an example virtual network](docs/lab-overview.svg)
 
+|   |   |   |
+| --- | --- | --- |
+| [![Lab & Career](docs/nav/lab.svg)](#what-you-can-practise) | [![Windows & Linux](docs/nav/downloads.svg)](https://pietrusiewicz.github.io/cloud-simulator/) | [![Development](docs/nav/development.svg)](#development) |
+
 ## What you can practise
 
 - Build virtual cloud networks with subnets, instances, disks and gateways.
