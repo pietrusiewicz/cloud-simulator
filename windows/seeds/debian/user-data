@@ -1,0 +1,14 @@
+#cloud-config
+ssh_pwauth: false
+package_update: false
+package_upgrade: false
+write_files:
+  - path: /etc/systemd/system/getty@tty1.service.d/local.conf
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=-/sbin/agetty --autologin debian --noclear %I linux
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, restart, getty@tty1.service]
+  - [sh, -c, 'id debian > /dev/ttyS0']

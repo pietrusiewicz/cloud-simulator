@@ -1,0 +1,5 @@
+#!/bin/busybox sh
+/bin/busybox mount -t proc proc /proc
+echo "CLOUD_READY $(/bin/busybox uname -smr)"
+/bin/busybox sleep 2
+/bin/busybox poweroff -f

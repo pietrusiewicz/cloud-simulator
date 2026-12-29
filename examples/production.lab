@@ -1,0 +1,25 @@
+# Two service pools and a separate database
+create vm edge 100 2 4 20 Warsaw 1 1 10 Linux
+create deployment gateway 3 2 4 5 Warsaw 2 5 0 Gateway
+create database ledger 1 4 16 80 Frankfurt 3 20 100 PostgreSQL
+create container redis 1 1 2 5 Paris 4 15 0 Cache
+create function preview 1 1 1 0 London 5 45 0 Thumbnail
+route 2 3
+route 3 2
+lb service edge
+dns web.test service
+public edge-1 25
+probe web.test
+probe web.test
+ping gateway-1 ledger
+scale gateway-1 1 12
+load gateway-1 98
+transfer edge-1 100
+write ledger checkpoint1
+snapshot ledger
+budget 2400
+tick 24
+group operators operator
+user alex operators
+group audit viewer
+user sam audit

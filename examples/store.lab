@@ -1,0 +1,12 @@
+create vm web 2 2 4 40 Warsaw 1 10 0 Linux
+create database sales 1 2 8 80 Paris 2 10 0 PostgreSQL
+route 1 2
+route 2 1
+depends web-1 sales
+depends web-2 sales
+lb store web
+dns shop.test store
+waf shop.test admin
+snapshot sales
+budget 150
+tick 12

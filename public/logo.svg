@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="Cloud Simulator">
+  <rect width="128" height="128" rx="29" fill="#201b19"/>
+  <g transform="translate(0 -4)"><path fill="#f4e8df" d="M32 73C11 63 17 35 38 34C49 8 89 13 94 41C111 44 115 65 96 73L64 57Z"/>
+  <path fill="#e58d70" d="M26 83L64 64L102 83L64 102Z" transform="translate(0 -3)"/>
+  <path fill="#e58d70" d="M26 89L64 108L102 89V99L64 118L26 99Z" transform="translate(0 -1)"/>
+</g></svg>

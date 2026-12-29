@@ -1,0 +1,39 @@
+# Regional failover with a disconnected replica
+create vm workers 2 2 4 20 Warsaw 1 1 0 Linux
+create deployment api 1 1 2 5 Warsaw 1 10 0 api-v1
+create database east 1 2 4 20 Warsaw 1 11 0 Postgres
+create database west 1 2 4 20 Paris 2 11 0 Postgres
+create function process 1 1 1 0 London 2 15 0 Worker
+route 1 2
+route 2 1
+vpn 1 2 up
+dns db.test east
+write east v1
+replicate east west
+failover east west 2 3 1
+schedule api workers
+scale api 2 6
+lb public workers
+dns app.test public
+cdn app.test 4
+waf app.test private
+queue tasks process
+bucket files Paris
+put files notes one
+group ops operator
+user alex ops
+budget 100
+tick 12
+http app.test home
+http app.test home
+http app.test private
+send tasks first
+consume tasks
+record east customer sample
+vpn 1 2 down
+write east v2
+tick 4
+fail Warsaw
+tick 3
+recover Warsaw
+probe db.test

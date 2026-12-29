@@ -1,0 +1,14 @@
+create database ledger 1 4 8 100 Frankfurt 1 1 0 PostgreSQL
+create vm client 1 1 2 10 London 2 10 0 Linux
+route 1 2
+route 2 1
+write ledger version1
+snapshot ledger
+tick 24
+write ledger version2
+fail Frankfurt
+ping client ledger
+tick 1
+restore ledger Warsaw
+ping client ledger
+tick 24

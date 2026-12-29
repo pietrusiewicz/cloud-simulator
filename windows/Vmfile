@@ -1,0 +1,2 @@
+FROM localhost/cloud-installer
+RUN apt-get update -qq && apt-get install -y --no-install-recommends qemu-utils qemu-system-x86 qemu-system-gui xorriso nasm

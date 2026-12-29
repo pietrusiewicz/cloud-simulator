@@ -1,0 +1,13 @@
+create vm office 2 2 4 40 Warsaw 1 10 0 Linux
+create vm files 1 2 8 120 London 2 2 0 Linux
+route 1 2
+route 2 1
+vpn 1 2 up
+depends office-1 files
+depends office-2 files
+lb remote office
+dns work.test remote
+group support operator
+user alex support
+budget 100
+tick 8

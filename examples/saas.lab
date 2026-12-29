@@ -1,0 +1,16 @@
+create vm workers 3 4 8 40 Warsaw 1 1 0 Linux
+create deployment api 1 1 2 10 Warsaw 1 15 0 SaaS
+schedule api workers
+scale api 3 10
+create database tenant 1 2 4 60 Frankfurt 2 1 0 PostgreSQL
+create database replica 1 2 4 60 Paris 3 1 0 PostgreSQL
+route 1 2
+route 2 1
+route 2 3
+route 3 2
+replicate tenant replica
+failover tenant replica 1 2 1
+depends api tenant
+dns api.test api
+backup tenant 24
+tick 24
