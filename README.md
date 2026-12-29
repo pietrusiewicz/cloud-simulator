@@ -2,6 +2,8 @@
 
 A local infrastructure lab for learning cloud networking and virtual machines without a cloud account or paid cloud services.
 
+![Illustrative local cloud lab: Lab and Career modes with an example virtual network](docs/lab-overview.svg)
+
 ## What you can practise
 
 - Build virtual cloud networks with subnets, instances, disks and gateways.
