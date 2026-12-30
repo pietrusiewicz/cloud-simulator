@@ -22,11 +22,11 @@ This is a local candidate for personal use. It was tested on Linux under Mono wi
 
 Load tests model /index requests locally. They send no packets. The model assumes 50 requests per second per vCPU and a 250 ms queue limit. The supported range is 1–2,000 requests per second for 1–120 seconds. Latency percentiles and failures are simulation outputs, not measured application performance.
 
-## Guided demo (development preview)
+## Guided demo (release candidate)
 
-In Lab → Simulation, choose Guided demo. Press Play to watch infrastructure being built in order: a web VM, separate database, routes, dependency, balancer and DNS. Then watch the HTTP check, simulated database outage and recovery. Play/pause, speed, previous/next, timeline and chapter selection control playback. Leaving the page pauses it.
+In Lab → Simulation, choose Guided demo and select an original scenario: Web application & outage; Subnets & routing; or Load balancer & availability. These demonstrate application dependencies, two-way subnet routing and instance availability respectively. Press Play to follow setup, checks, an incident and verified recovery. Switching scenarios resets playback, not your saved project. Play/pause, speed, previous/next, timeline and chapter selection control playback. Leaving the page pauses it.
 
-The demo replays a separate in-memory plan through the same simulation engine. It does not open or save a .lab project, touch local VMs, or connect to a real cloud. Its HTTP 200/503 results are simulated checks, not real requests.
+The demo replays a separate in-memory plan through the same simulation engine. It does not open or save a .lab project, touch local VMs, or connect to a real cloud. Its HTTP 200/503 results are simulated checks, not real requests; the simplified /24 route model is not a complete OCI VCN implementation.
 
 Run `CloudSimulator.exe --guided-demo-test` to validate the model independently of the desktop. The existing lab navigation test also exercises playback, seeking, and isolation.
 
