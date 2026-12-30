@@ -295,6 +295,7 @@ user alex ops";
         var demoButton=Add(line,"Incident demo",OpenExample);
         hints.SetToolTip(demoButton,"Create a separate project and trace the broken connection.");
         Add(line,"Guided demo",()=>Navigate("simguided"));
+        Add(line,"NOC / Monitoring Lab",()=>Navigate("simmonitor"));
 
         BuildFleet(page);
         var clock=SimLine(page);
@@ -361,7 +362,7 @@ block NAME / allow NAME / fail REGION / recover REGION / write DATABASE VALUE
 scale NAME min max / load NAME percent / tick HOURS / transfer NAME GiB / budget CREDITS
 group TEAM viewer|operator|admin / user NAME TEAM / as NAME / as owner
 Roles model permissions only. Project files are editable by the local user.");
-        BuildGuidedDemo();BuildSimWizard();BuildPlatform();BuildDiagnosis();BuildCheckpoints();BuildDesigner();BuildTemplates();BuildTerminal();BuildPrices();BuildStress();BuildHybrid();
+        BuildGuidedDemo();BuildMonitoringLab();BuildSimWizard();BuildPlatform();BuildDiagnosis();BuildCheckpoints();BuildDesigner();BuildTemplates();BuildTerminal();BuildPrices();BuildStress();BuildHybrid();
 
         foreach(string key in new[]{"simulation","simcreate","simplan","simbill","simtools","simhealth","simhistory","simdesign","simtemplates","simterminal","simcompare","simhybrid","simstress"})refreshCloud[key]=()=>{
             try{
@@ -430,7 +431,7 @@ Roles model permissions only. Project files are editable by the local user.");
     }
     void CheckSimulation(){
         Visit("simulation");
-        CheckGuidedDemo();CheckDesigner();CheckPlatform();CheckOperations();
+        CheckGuidedDemo();CheckMonitoringLab();CheckDesigner();CheckPlatform();CheckOperations();
         int before=machineRows.Count;
         RunSim(Demo);
         Expect(sim.Nodes.Count==7&&sim.Get("api").Replicas==2&&sim.Traffic==.2m,"demo");
