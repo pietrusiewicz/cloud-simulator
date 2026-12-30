@@ -22,6 +22,14 @@ This is a local candidate for personal use. It was tested on Linux under Mono wi
 
 Load tests model /index requests locally. They send no packets. The model assumes 50 requests per second per vCPU and a 250 ms queue limit. The supported range is 1–2,000 requests per second for 1–120 seconds. Latency percentiles and failures are simulation outputs, not measured application performance.
 
+## Guided demo (development preview)
+
+In Lab → Simulation, choose Guided demo. Press Play to watch infrastructure being built in order: a web VM, separate database, routes, dependency, balancer and DNS. Then watch the HTTP check, simulated database outage and recovery. Play/pause, speed, previous/next, timeline and chapter selection control playback. Leaving the page pauses it.
+
+The demo replays a separate in-memory plan through the same simulation engine. It does not open or save a .lab project, touch local VMs, or connect to a real cloud. Its HTTP 200/503 results are simulated checks, not real requests.
+
+Run `CloudSimulator.exe --guided-demo-test` to validate the model independently of the desktop. The existing lab navigation test also exercises playback, seeking, and isolation.
+
 ## Compare costs
 
 Create a second project and open Compare costs. The USD subtotal uses the cheapest fitting [Lightsail Linux general purpose public IPv4 bundle](https://aws.amazon.com/lightsail/pricing/) from an offline US East reference dated 29 December 2026. CPU, memory and disk must fit. GiB and GB are compared numerically. A stopped allocated VM still counts for a full month. Check excluded rows before comparing totals. Unmatched sizes, managed services, overages, additional storage, discounts and tax are outside the estimate. Simulation credits are a separate fictional unit.
