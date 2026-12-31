@@ -53,7 +53,8 @@ partial class Manager {
         CaptureCloud("lab-start");
         labWatch.PerformClick();
         Expect(currentView=="simguided"&&pages.Controls["simguided"].Visible,"direct Watch");
-        guidedPlay.PerformClick();Expect(guidedClock.Enabled,"Watch can play");
+        Expect(guidedLibrary.Visible&&!guidedPlayer.Visible,"Watch opens episode library");
+        guidedEpisodes[0].PerformClick();Expect(guidedPlayer.Visible&&guidedClock.Enabled,"episode autoplays");
         labStart.PerformClick();Expect(currentView=="simlab"&&!guidedClock.Enabled,"back pauses Watch");
         labMonitoring.PerformClick();Expect(currentView=="simmonitor","direct NOC incidents");
         labStart.PerformClick();
