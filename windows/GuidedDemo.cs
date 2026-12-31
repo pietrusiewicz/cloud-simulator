@@ -205,7 +205,7 @@ partial class Manager {
             var previewDemo=new GuidedDemo();previewDemo.Select(i);previewDemo.Seek(scenario.Steps.Length-1);
             var preview=new DesignGraph(previewDemo.Model,scenario.Name);
             var card=new FlowLayoutPanel{FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=false,
-                Height=248,Padding=new Padding(9),Margin=new Padding(5,0,7,10),BackColor=Redwood.Surface};
+                Height=264,Padding=new Padding(9),Margin=new Padding(5,0,7,10),BackColor=Redwood.Surface};
             cards[i]=card;catalog.Controls.Add(card);
             var thumb=new Panel{Height=125,BackColor=Redwood.Page,Cursor=Cursors.Hand,
                 AccessibleName=scenario.Name+" topology preview"};
@@ -213,7 +213,7 @@ partial class Manager {
             thumb.Paint+=(sender,args)=>PaintEpisode(thumb,args,preview);
             thumb.Click+=(sender,args)=>GuidedOpenEpisode(index);
             var title=new Label{Text=scenario.Name.Substring(4),Font=new Font("Segoe UI",11,FontStyle.Bold),
-                Height=42,Margin=new Padding(3,5,3,0)};
+                Height=42,UseMnemonic=false,Margin=new Padding(3,5,3,0)};
             card.Controls.Add(title);
             card.Controls.Add(new Label{Text=EpisodeTopic(i)+"  •  "+DemoTime(scenario.Steps.Length-1)+" at 1x",
                 Height=23,ForeColor=Redwood.Muted,Margin=new Padding(3,0,3,0)});
@@ -227,7 +227,7 @@ partial class Manager {
         guidedLibraryBack=Add(guidedPlayer,"Back to episodes",GuidedShowLibrary);
         guidedPlayer.Controls.Add(guidedTitle);
         guidedPlayer.Controls.Add(guidedCanvas);
-        var timeline=SimLine(guidedPlayer);timeline.Controls.Add(guidedSeek);timeline.Controls.Add(guidedTime);
+        var timeline=SimLine(guidedPlayer);timeline.Controls.Add(guidedSeek);guidedTime.Margin=new Padding(3,8,3,3);timeline.Controls.Add(guidedTime);
         var toolbar=SimLine(guidedPlayer);
         guidedPlay=Add(toolbar,"Play",()=>{
             if(guidedClock.Enabled){GuidedPause();return;}GuidedStart();
@@ -258,7 +258,7 @@ partial class Manager {
             int width=Math.Max(280,page.ClientSize.Width-page.Padding.Horizontal-32);
             int columns=width>=900?3:width>=610?2:1,cardWidth=width/columns-12;
             guidedLibrary.Width=guidedPlayer.Width=catalog.Width=width;
-            catalog.Height=((cards.Length+columns-1)/columns)*258;
+            catalog.Height=((cards.Length+columns-1)/columns)*274;
             guidedLibrary.Height=catalog.Height+120;
             foreach(var card in cards){
                 card.Width=cardWidth;
@@ -266,8 +266,9 @@ partial class Manager {
                 foreach(Control item in card.Controls)if(item is Panel||item is Label)item.Width=inner;
             }
             guidedCanvas.Width=guidedResult.Width=guidedChapters.Width=width-10;
-            guidedCanvas.Height=Math.Max(220,Math.Min(380,width/2));
-            guidedSeek.Width=Math.Max(125,width-125);
+            guidedCanvas.Height=Math.Max(190,Math.Min(280,width/3));
+            timeline.MaximumSize=new Size(width,0);toolbar.MaximumSize=new Size(width,0);
+            guidedSeek.Width=Math.Max(125,width-150);
             guidedChapters.Columns[1].Width=Math.Max(170,width-105);
             foreach(var label in new[]{guidedGoal,guidedDetail,guidedTitle})label.MaximumSize=new Size(width-15,0);
             guidedPlayer.Height=guidedCanvas.Height+520;
