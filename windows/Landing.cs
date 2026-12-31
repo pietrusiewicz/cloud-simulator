@@ -134,9 +134,9 @@ partial class Manager {
         labTemplates=Add(quick,"Templates",()=>Navigate("simtemplates"));
         labMonitoring=Add(quick,"NOC incidents",()=>Navigate("simmonitor"));
         labInstances=Add(quick,"Instances",()=>Navigate("vms"));
-        var watch=card("Watch","Choose a guided scenario and watch the infrastructure change automatically. Pause, seek or repeat at any time.");
-        labWatch=Add(watch,"Watch a demo",()=>Navigate("simguided"),true);
-        labWatch.AccessibleName="Open guided demo player";
+        var watch=card("Watch","Browse short episodes and watch the infrastructure change automatically. Pause, seek or repeat at any time.");
+        labWatch=Add(watch,"Browse episodes",()=>Navigate("simguided"),true);
+        labWatch.AccessibleName="Open guided episode library";
         var noWrites=new Label{Text="Watching is isolated: your projects and local virtual machines stay unchanged.",
             Height=65,Margin=new Padding(3,7,3,3),ForeColor=Redwood.Muted};
         watch.Controls.Add(noWrites);
