@@ -110,7 +110,7 @@ partial class Manager {
         add("Home","home","Overview");add("Home","guide","Getting started");
         add("Home","alerts","Notifications");add("Home","updates","Updates");
         add("Career","career","My career");if(cloud!=null)add("Career","practice","Exercises");add("Career","jobs","Contracts");
-        add("Simulation","simulation","Simulation");add("Simulation","simguided","Guided demo");add("Simulation","simmonitor","NOC / Monitoring Lab");add("Simulation","simcreate","Create pool");
+        add("Simulation","simlab","Lab start");add("Simulation","simulation","Simulation");add("Simulation","simguided","Guided demo");add("Simulation","simmonitor","NOC / Monitoring Lab");add("Simulation","simcreate","Create pool");
         add("Simulation","simdesign","Designer");
         add("Simulation","simtemplates","Templates");add("Simulation","simcompare","Compare costs");
         add("Simulation","simterminal","Terminal");add("Simulation","simhybrid","Local VM links");add("Simulation","simstress","Load tests");

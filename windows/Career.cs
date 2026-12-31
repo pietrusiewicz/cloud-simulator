@@ -15,7 +15,7 @@ partial class Manager {
     readonly Label history=new Label{Width=595,Height=115};
     readonly Label news=new Label{Width=600,Height=44,ForeColor=Redwood.Green};
     readonly Label contract=new Label{Width=590,Height=155,Padding=new Padding(12),BackColor=Redwood.Surface};
-    Button labMode,careerMode,go,take,enterLab,enterCareer;
+    Button labMode,careerMode,labStart,go,take,enterLab,enterCareer;
     bool modeChosen;
     readonly Panel sidebar=new Panel();
     void BuildModeSwitch(Control header){
@@ -29,6 +29,10 @@ partial class Manager {
         }
         labMode.SetBounds(0,0,95,38);
         careerMode.SetBounds(95,0,96,38);
+        labStart=Add(header,"Lab start",()=>Navigate("simlab"));
+        labStart.AutoSize=false;labStart.Size=new Size(191,36);
+        labStart.Margin=new Padding(1,0,0,8);labStart.Padding=Padding.Empty;
+        labStart.AccessibleName="Choose Practice or Watch";labStart.Visible=false;
     }
     void ChooseMode(bool lab){
         if(modeChosen&&lab==sandbox)return;
@@ -39,10 +43,10 @@ partial class Manager {
         Redwood.Style(careerMode,!lab);
         labMode.AccessibleName=lab?"Lab, selected":"Lab";
         careerMode.AccessibleName=lab?"Career":"Career, selected";
-        sidebar.Visible=true;
+        sidebar.Visible=true;labStart.Visible=lab;
         careerHeader.Height=54;currentTask.Visible=false;showTask.Text="Show task";
         RenderCareer();
-        Navigate(lab?"vms":"career");
+        Navigate(lab?"simlab":"career");
     }
     void BuildModePicker(Bitmap logo){
         var page=Page("modes","Cloud Simulator");
@@ -64,7 +68,7 @@ partial class Manager {
             panel.Controls.Add(new Label{Text=body,Width=325,Height=94,Margin=new Padding(4,10,0,0),ForeColor=Redwood.Muted});
             return Add(panel,"Open "+title,action,true);
         };
-        enterLab=card("Lab","Create instances, manage disks and open consoles. All tools are available from the start, with no training budget or tasks.",()=>ChooseMode(true));
+        enterLab=card("Lab","Choose Practice to build and troubleshoot, or Watch for a guided demo. Local VMs and all lab tools are available without training tasks or XP.",()=>ChooseMode(true));
         enterCareer=card("Career","Complete tasks, earn XP and unlock contracts. Progress is saved on this computer.",()=>ChooseMode(false));
         enterCareer.Text=stage>0?"Resume career":"Start career";
         Note(page,"Both modes share instances and disks. Switch modes in the left menu.");

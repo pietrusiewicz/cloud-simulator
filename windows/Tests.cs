@@ -41,9 +41,38 @@ partial class Manager {
         ((Button)services.Controls.Find(id,true)[0]).PerformClick();
         if(drawer.Visible||currentView!=BaseView(id))throw new Exception("Open "+id);
     }
+
+    // Exercise the same entry buttons the user clicks, before the simulation
+    // tests load a project. Watching and incident training must not open one.
+    internal void CheckLabEntry(){
+        Expect(currentView=="simlab"&&pages.Controls["simlab"].Visible&&labStart.Visible,"Lab starts at Practice/Watch");
+        var old=sim.Source;string name=simName;int count=machineRows.Count,oldStage=stage;
+        bool loaded=simLoaded;
+        string path=SimFile(name),saved=File.Exists(path)?ReadSim(path):null;
+        Expect(labPractice.Visible&&labWatch.Visible&&labTemplates.Visible&&labMonitoring.Visible&&labInstances.Visible,"Lab entry options");
+        CaptureCloud("lab-start");
+        labWatch.PerformClick();
+        Expect(currentView=="simguided"&&pages.Controls["simguided"].Visible,"direct Watch");
+        guidedPlay.PerformClick();Expect(guidedClock.Enabled,"Watch can play");
+        labStart.PerformClick();Expect(currentView=="simlab"&&!guidedClock.Enabled,"back pauses Watch");
+        labMonitoring.PerformClick();Expect(currentView=="simmonitor","direct NOC incidents");
+        labStart.PerformClick();
+        Expect(currentView=="simlab"&&simLoaded==loaded&&sim.Source==old&&simName==name&&machineRows.Count==count&&stage==oldStage,
+            "Watch and NOC entry leave lab and career unchanged");
+        Expect((File.Exists(path)?ReadSim(path):null)==saved,"Watch and NOC entry leave saved file unchanged");
+        labInstances.PerformClick();Expect(currentView=="vms","direct local Instances");
+        labStart.PerformClick();labTemplates.PerformClick();Expect(currentView=="simtemplates","direct Templates");
+        old=sim.Source;name=simName;saved=File.Exists(SimFile(name))?ReadSim(SimFile(name)):null;
+        labStart.PerformClick();labPractice.PerformClick();
+        Expect(currentView=="simulation"&&simLoaded&&sim.Source==old&&simName==name&&machineRows.Count==count&&stage==oldStage,"direct Practice retains project");
+        Expect((File.Exists(SimFile(name))?ReadSim(SimFile(name)):null)==saved,"Practice return retains saved file");
+        Console.WriteLine("OK Lab entry Practice, Watch, direct shortcuts, back/pause and isolated state");
+    }
+
     internal void CheckNavigation(){
         if(!enterLab.Visible||!enterCareer.Visible||sidebar.Visible)throw new Exception("Missing mode choice");
         enterLab.PerformClick();
+        CheckLabEntry();
         CheckSimulation();
         if(!Offered("storage")||careerHeader.Visible||Offered("jobs")||Offered("career"))throw new Exception("Lab gated");
         Visit("archive");
@@ -56,7 +85,11 @@ partial class Manager {
         labMode.PerformClick();
         if(!pages.Controls["storage"].Visible||labMode.BackColor!=Redwood.Accent||careerMode.Right>careerMode.Parent.ClientSize.Width)throw new Exception("Lab switch");
         careerMode.PerformClick();
-        if(Offered("simulation")||!careerHeader.Visible||careerMode.BackColor!=Redwood.Accent||!labMode.Visible)throw new Exception("Career switch");
+        if(Offered("simulation")||Offered("simlab")||labStart.Visible||!careerHeader.Visible||careerMode.BackColor!=Redwood.Accent||!labMode.Visible)throw new Exception("Career switch");
+        labMode.PerformClick();Expect(currentView=="simlab"&&labStart.Visible,"return to Lab entry");
+        var entryPanel=pages.Controls["simlab"].Controls["lab-options"];
+        foreach(Control card in entryPanel.Controls)Expect(card.Right<=entryPanel.ClientSize.Width,"compact Lab card fits");
+        careerMode.PerformClick();Expect(currentView=="career"&&!labStart.Visible,"Career remains separate");
         Size=original;
         foreach(string id in new[]{"career","archive","places","networks","routes","firewall","volumes","snapshots","buckets","monitor","map","home","gallery","vms","gallery","vms","guide","vms","updates","alerts"}){
             Visit(id);

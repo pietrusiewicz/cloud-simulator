@@ -106,6 +106,56 @@ partial class Manager {
         };
         page.Resize+=(s,e)=>fit();page.VisibleChanged+=(s,e)=>fit();fit();
     }
+
+    Button labPractice,labWatch,labTemplates,labMonitoring,labInstances;
+    void BuildLabEntry(){
+        var page=Page("simlab","Lab");
+        Note(page,"Choose how you want to use the Lab. Practice and Watch do not earn Career XP. Your existing projects stay available in Practice.");
+        var options=new FlowLayoutPanel{
+            Name="lab-options",AutoSize=false,WrapContents=true,FlowDirection=FlowDirection.LeftToRight,
+            Margin=new Padding(5,2,0,5)
+        };
+        page.Controls.Add(options);
+        Func<string,string,FlowLayoutPanel> card=(title,body)=>{
+            var panel=new FlowLayoutPanel{
+                Name="lab-"+title.ToLowerInvariant()+"-card",FlowDirection=FlowDirection.TopDown,WrapContents=false,
+                Padding=new Padding(15,13,15,12),Height=266,BackColor=Redwood.Surface,Margin=new Padding(5,0,7,10)
+            };
+            panel.Paint+=CardEdge;options.Controls.Add(panel);
+            panel.Controls.Add(new Label{Text=title,Font=new Font("Segoe UI",15,FontStyle.Bold),AutoSize=true,Margin=new Padding(3,3,3,4)});
+            panel.Controls.Add(new Label{Text=body,Height=70,Margin=new Padding(3,3,3,3),ForeColor=Redwood.Muted});
+            return panel;
+        };
+        var practice=card("Practice","Build infrastructure, run simulated failures and investigate them yourself. Work on existing projects or start fresh.");
+        labPractice=Add(practice,"Open practice",()=>Navigate("simulation"),true);
+        labPractice.AccessibleName="Open interactive practice";
+        var quick=new FlowLayoutPanel{Height=78,AutoSize=false,WrapContents=true,Margin=Padding.Empty};
+        practice.Controls.Add(quick);
+        labTemplates=Add(quick,"Templates",()=>Navigate("simtemplates"));
+        labMonitoring=Add(quick,"NOC incidents",()=>Navigate("simmonitor"));
+        labInstances=Add(quick,"Instances",()=>Navigate("vms"));
+        var watch=card("Watch","Choose a guided scenario and watch the infrastructure change automatically. Pause, seek or repeat at any time.");
+        labWatch=Add(watch,"Watch a demo",()=>Navigate("simguided"),true);
+        labWatch.AccessibleName="Open guided demo player";
+        var noWrites=new Label{Text="Watching is isolated: your projects and local virtual machines stay unchanged.",
+            Height=65,Margin=new Padding(3,7,3,3),ForeColor=Redwood.Muted};
+        watch.Controls.Add(noWrites);
+        Note(page,"Use Lab start in the sidebar to return here from either mode. Your original simulation tools and local VM controls remain available.");
+        Action fit=()=>{
+            int width=Math.Max(280,Math.Min(920,page.ClientSize.Width-page.Padding.Horizontal-32));
+            int columns=width>=620?2:1;
+            int cardWidth=width/columns-12;
+            foreach(var panel in new[]{practice,watch}){
+                panel.Width=cardWidth;
+                ((Label)panel.Controls[1]).Width=Math.Max(200,cardWidth-panel.Padding.Horizontal-8);
+            }
+            quick.Width=Math.Max(200,practice.Width-practice.Padding.Horizontal-7);
+            noWrites.Width=Math.Max(200,watch.Width-watch.Padding.Horizontal-8);
+            options.Size=new Size(width,columns==2?280:556);
+        };
+        page.Resize+=(s,e)=>fit();page.VisibleChanged+=(s,e)=>fit();fit();
+    }
+
     static void CardEdge(object sender,PaintEventArgs e){
         var card=(Control)sender;
         using(var pen=new Pen(Redwood.Line))e.Graphics.DrawRectangle(pen,0,0,card.Width-1,card.Height-1);

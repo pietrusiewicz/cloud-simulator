@@ -10,11 +10,12 @@ This is a Windows x64 release candidate. It passed integration tests under Mono/
    `Get-FileHash .\CloudSimulator-Setup-2.2.0-x64.exe -Algorithm SHA256`
 
 3. Run the installer on Windows 10 or 11 x64 with .NET Framework 4.8. The first setup needs internet access to download the local QEMU runtime if no compatible installation is available. The installer does not have a Windows Authenticode signature.
-4. Launch Cloud Simulator. In Lab open the top-left menu and select Simulation. Enter a new project name and choose Open / new. Import one .lab file at a time in Project plan. Preview and apply. Use separate projects for each example.
+4. Launch Cloud Simulator and choose **Lab**. The Lab start screen offers **Practice** and **Watch**. Choose Open practice to build and diagnose; Templates, NOC incidents and Instances are direct shortcuts. Choose Watch a demo to open the guided player. The Lab start button in the sidebar returns to the chooser. Career remains separate.
+5. In Practice, enter a new project name and choose Open / new. Import one .lab file at a time in Project plan. Preview and apply. Use separate projects for each example.
 
 ## Try a store outage
 
-1. Open Lab → Simulation → Templates → Online store → Create project. The designer opens with two web servers and a shared database. Multi-tenant SaaS and Branch office are separate starting points.
+1. Open Lab → Practice → Templates → Online store → Create project. The designer opens with two web servers and a shared database. Multi-tenant SaaS and Branch office are separate starting points.
 2. Drag tools onto the canvas. Move tiles to save their positions. Drag empty space to pan and use the wheel to zoom. Fit changes the view. Auto layout resets custom positions. Moving a tile does not migrate a server.
 3. In Connect, select a source and destination. The pair determines the operation, such as a service dependency or database replication. A dependency can make an application unavailable even if network diagnostics pass. Unlink dependency removes a service dependency.
 4. Send HTTP to shop.test. Select web-1, use Power and repeat. Check the serving backend below the diagram. Export the diagram as PNG, vector SVG or a single-page raster PDF.
@@ -24,7 +25,7 @@ Load tests model /index requests locally. They send no packets. The model assume
 
 ## Guided demo (release candidate)
 
-In Lab → Simulation, choose Guided demo and select an original scenario: Web application & outage; Subnets & routing; or Load balancer & availability. These demonstrate application dependencies, two-way subnet routing and instance availability respectively. Press Play to follow setup, checks, an incident and verified recovery. Switching scenarios resets playback, not your saved project. Play/pause, speed, previous/next, timeline and chapter selection control playback. Leaving the page pauses it.
+Choose Lab → Watch a demo and select an original scenario: Web application & outage; Subnets & routing; or Load balancer & availability. These demonstrate application dependencies, two-way subnet routing and instance availability respectively. Press Play to follow setup, checks, an incident and verified recovery. Switching scenarios resets playback, not your saved project. Play/pause, speed, previous/next, timeline and chapter selection control playback. Leaving the page pauses it.
 
 The demo replays a separate in-memory plan through the same simulation engine. It does not open or save a .lab project, touch local VMs, or connect to a real cloud. Its HTTP 200/503 results are simulated checks, not real requests; the simplified /24 route model is not a complete OCI VCN implementation.
 
@@ -55,4 +56,4 @@ Start a local QEMU guest under Instances. In Lab → Simulation → Local VM lin
 
 ## NOC / Monitoring Lab
 
-In Lab → Simulation, select NOC / Monitoring Lab. The Zabbix-inspired appendix includes a simulated host table, problem state, metric history, and two original incidents (web backend / full filesystem and MongoDB / high query latency). Acknowledge the alert, inspect evidence, select a mitigation, and verify recovery to resolve it. Case notes are available on demand. All checks and remediation are deterministic offline training, with no real command execution, external Zabbix service or edits to saved projects. Write your own handover in Wiki; no automatic export. Run `CloudSimulator.exe --monitoring-lab-test` for the state-model checks.
+On the Lab start screen, choose NOC incidents under Practice. The Zabbix-inspired appendix includes a simulated host table, problem state, metric history, and two original incidents (web backend / full filesystem and MongoDB / high query latency). Acknowledge the alert, inspect evidence, select a mitigation, and verify recovery to resolve it. Case notes are available on demand. All checks and remediation are deterministic offline training, with no real command execution, external Zabbix service or edits to saved projects. Write your own handover in Wiki; no automatic export. Run `CloudSimulator.exe --monitoring-lab-test` for the state-model checks.

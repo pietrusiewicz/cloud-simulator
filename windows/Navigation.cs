@@ -168,7 +168,7 @@ partial class Manager {
         var overview=Page("home","Infrastructure overview");
         BuildLanding(overview);
         if(cloud!=null)BuildCloud();
-        BuildGallery();BuildWizard();BuildSimulation();
+        BuildGallery();BuildWizard();BuildSimulation();BuildLabEntry();
         var storage=Page("storage","Disks and ISOs");
         disks.Columns.Add("Instance",170);disks.Columns.Add("Capacity",115);disks.Columns.Add("QCOW2 file",130);disks.Columns.Add("ISO image",205);
         storage.Controls.Add(disks);FitTable(storage,disks);
