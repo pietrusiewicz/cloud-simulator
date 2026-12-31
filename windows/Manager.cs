@@ -199,6 +199,8 @@ partial class Manager:Form {
     }
     [STAThread] static int Main(string[] args){
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+        if(args.Contains("--monitoring-lab-test")){MonitoringLab.SelfTest();return 0;}
+        if(args.Contains("--guided-demo-test")){GuidedDemo.SelfTest();return 0;}
         Application.EnableVisualStyles();
         if(Machine.Unix&&args.Contains("--tests")){Tests.Run();return 0;}
         if(Machine.Unix&&args.Contains("--smoke")){Environment.ExitCode=1;Application.Run(new CloudSimulator(true));return Environment.ExitCode;}
