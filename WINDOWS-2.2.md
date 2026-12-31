@@ -1,6 +1,6 @@
 # Cloud Simulator 2.2.0 · Windows x64
 
-This is a local candidate for personal use. It was tested on Linux under Mono with QEMU. Native Windows setup, shortcuts, display scaling and automatic restart are pending verification.
+This is a Windows x64 release candidate. It passed integration tests under Mono/QEMU and native Windows 11 Sandbox installation and UI tests with a verified compatible QEMU runtime. A first online runtime download, physical-display scaling at multiple resolutions and the signed automatic update/restart path remain separate validation items.
 
 ## Install
 
@@ -53,6 +53,6 @@ $ctl = "$env:LOCALAPPDATA\Programs\CloudSimulator\cloudctl.exe"
 
 Start a local QEMU guest under Instances. In Lab → Simulation → Local VM links select a simulated server and guest, then Link. The session follows guest power state in one direction. Start and stop changes are recorded in the simulation. Unlink to stop following. No simulated request reaches the guest and the diagram cannot control its power.
 
-## NOC / Monitoring Lab (preview)
+## NOC / Monitoring Lab
 
 In Lab → Simulation, select NOC / Monitoring Lab. The Zabbix-inspired appendix includes a simulated host table, problem state, metric history, and two original incidents (web backend / full filesystem and MongoDB / high query latency). Acknowledge the alert, inspect evidence, select a mitigation, and verify recovery to resolve it. Case notes are available on demand. All checks and remediation are deterministic offline training, with no real command execution, external Zabbix service or edits to saved projects. Write your own handover in Wiki; no automatic export. Run `CloudSimulator.exe --monitoring-lab-test` for the state-model checks.

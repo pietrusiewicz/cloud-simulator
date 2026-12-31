@@ -20,7 +20,7 @@ The existing [Cloud Simulator project page](https://pietrusiewicz.github.io/clou
 
 ## Development
 
-This repository now contains the application source. The Windows source is the **2.2.0 development candidate** (tested on Linux under Mono and QEMU; native Windows installation and display scaling still need validation). The Linux ARM64 desktop prototype is **0.0.1**. Existing public downloads and update endpoints remain on the project page.
+This repository now contains the application source. The Windows source is the **2.2.0 release candidate**, tested under Mono/QEMU and in native Windows 11 Sandbox with a verified compatible QEMU runtime. See the [release notes and validation](RELEASE-2.2.0.md). A first online runtime download, physical-display scaling and signed automatic updates remain separate checks. The Linux ARM64 desktop prototype is **0.0.1**. Existing public downloads and update endpoints remain on the project page.
 
 | Location | Purpose |
 | --- | --- |
