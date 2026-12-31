@@ -95,7 +95,44 @@ partial class Manager {
     readonly TrackBar guidedSeek=new TrackBar{Minimum=0,Maximum=GuidedDemo.Scenarios[0].Steps.Length-1,TickStyle=TickStyle.None,
         AccessibleName="Demo timeline",Width=285,Height=35,AutoSize=false};
     readonly Label guidedTitle=Lesson(),guidedDetail=Lesson(),guidedCount=Lesson(),guidedGoal=Lesson();
-    readonly ComboBox guidedSelector=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=340,AccessibleName="Guided scenario"};
+    readonly Label guidedTime=Lesson();
+    readonly Button[] guidedEpisodes=new Button[GuidedDemo.Scenarios.Length];
+    FlowLayoutPanel guidedLibrary,guidedPlayer;
+    Button guidedLibraryBack;
+    static string DemoTime(int chapter){
+        int seconds=(int)Math.Round(chapter*2.2);
+        return (seconds/60).ToString("00")+":"+(seconds%60).ToString("00");
+    }
+    void GuidedStart(){
+        if(guided.Index==guided.Steps.Length-1)GuidedGoto(0);
+        guidedClock.Start();guidedPlay.Text="Pause";
+    }
+    void GuidedShowLibrary(){
+        GuidedPause();
+        guidedPlayer.Visible=false;guidedLibrary.Visible=true;
+        var page=(ScrollableControl)guidedLibrary.Parent;page.AutoScrollPosition=Point.Empty;
+    }
+    void GuidedOpenEpisode(int index){
+        GuidedSelect(index);
+        guidedLibrary.Visible=false;guidedPlayer.Visible=true;
+        ((ScrollableControl)guidedPlayer.Parent).AutoScrollPosition=Point.Empty;
+        GuidedStart();
+    }
+    static string EpisodeTopic(int index){return new[]{"Application dependencies","Network routing","Instance availability"}[index];}
+    static void PaintEpisode(Panel area,PaintEventArgs e,DesignGraph preview){
+        e.Graphics.Clear(Redwood.Page);
+        float scale=Math.Min((area.Width-16f)/preview.Width,(area.Height-24f)/preview.Height);
+        if(scale>0){
+            var state=e.Graphics.Save();
+            e.Graphics.TranslateTransform((area.Width-preview.Width*scale)/2f,4f);
+            e.Graphics.ScaleTransform(scale,scale);preview.Paint(e.Graphics);
+            e.Graphics.Restore(state);
+        }
+        var play=new Rectangle(area.Width-45,area.Height-43,34,32);
+        using(var fill=new SolidBrush(Redwood.Accent))e.Graphics.FillRectangle(fill,play);
+        using(var arrow=new SolidBrush(Color.White))e.Graphics.FillPolygon(arrow,new[]{
+            new Point(play.X+13,play.Y+8),new Point(play.X+13,play.Y+24),new Point(play.X+24,play.Y+16)});
+    }
     readonly TextBox guidedResult=new TextBox{ReadOnly=true,Multiline=true,WordWrap=false,ScrollBars=ScrollBars.Both,Width=620,Height=76};
     readonly Panel guidedCanvas=new Panel{Width=620,Height=280,BackColor=Redwood.Page};
     readonly ListView guidedChapters=new ListView{View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,Width=620,Height=133,HeaderStyle=ColumnHeaderStyle.Nonclickable};
@@ -109,10 +146,11 @@ partial class Manager {
         try{
             var step=guided.Steps[index];
             guidedSeek.Value=index;
-            guidedTitle.Text=(index==0?"Ready":step.Action)+"  •  "+(index+1)+" / "+guided.Steps.Length;
+            guidedTime.Text=DemoTime(index)+" / "+DemoTime(guided.Steps.Length-1);
+            guidedTitle.Text=guided.Current.Name.Substring(4)+"  |  "+(index==0?"Ready":step.Action)+"  •  "+(index+1)+" / "+guided.Steps.Length;
             guidedDetail.Text=step.Description;
             guidedCount.Text=guided.Model.Nodes.Count+" resources   /   "+guided.Steps.Take(index+1).Count(s=>s.Command.StartsWith("http "))+" HTTP checks";
-            guidedResult.Text=step.Command==""?"Press Play to watch the simulation.":
+            guidedResult.Text=step.Command==""?"The episode starts with an empty project.":
                 "> "+step.Command.Replace("\n","\r\n> ")+"\r\n"+string.Join("\r\n",guided.Model.Events.AsEnumerable().Reverse().Take(2).Reverse());
             guidedChapters.SelectedItems.Clear();guidedChapters.Items[index].Selected=true;guidedChapters.Items[index].EnsureVisible();
             guidedGraph=new DesignGraph(guided.Model,guided.Current.Name);
@@ -139,69 +177,114 @@ partial class Manager {
         GuidedPause();guidedRendering=true;
         try{
             guided.Select(scenario);
-            guidedGoal.Text=guided.Current.Goal;
+            guidedGoal.Text=guided.Current.Name.Substring(4)+"  •  "+guided.Current.Goal;
             guidedSeek.Value=0;guidedSeek.Maximum=guided.Steps.Length-1;
             guidedChapters.Items.Clear();
             for(int i=0;i<guided.Steps.Length;i++)
-                guidedChapters.Items.Add(new ListViewItem(new[]{(i+1).ToString("00"),guided.Steps[i].Action}));
+                guidedChapters.Items.Add(new ListViewItem(new[]{DemoTime(i),guided.Steps[i].Action}));
         }finally{guidedRendering=false;}
         GuidedGoto(0);
     }
     void GuidedTick(){
-        if(currentView!="simguided"||!pages.Controls["simguided"].Visible){GuidedPause();return;}
+        if(currentView!="simguided"||!pages.Controls["simguided"].Visible||!guidedPlayer.Visible){GuidedPause();return;}
         if(guided.Index<guided.Steps.Length-1)GuidedGoto(guided.Index+1);
         else GuidedPause();
     }
     void BuildGuidedDemo(){
-        var page=Page("simguided","Guided demo");
-        Note(page,"Choose a guided scenario. Each plays through infrastructure configuration, a check, an incident and recovery. All actions run in an isolated offline simulation; your existing projects are unchanged.");
-        var catalog=SimLine(page);
-        catalog.Controls.Add(new Label{Text="Scenario",AutoSize=true,Margin=new Padding(0,8,7,0)});
-        catalog.Controls.Add(guidedSelector);
-        guidedSelector.Items.AddRange(GuidedDemo.Scenarios.Select(x=>x.Name).ToArray());
-        guidedSelector.SelectedIndex=0;
-        page.Controls.Add(guidedGoal);
-        var toolbar=SimLine(page);
+        var page=Page("simguided","Watch");
+        guidedLibrary=new FlowLayoutPanel{Name="episode-library",FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=false,Margin=Padding.Empty};
+        page.Controls.Add(guidedLibrary);
+        Note(guidedLibrary,"Choose an episode. Cloud Simulator builds the infrastructure, demonstrates an incident and verifies recovery while you watch.");
+        var catalog=new FlowLayoutPanel{FlowDirection=FlowDirection.LeftToRight,WrapContents=true,AutoSize=false,Margin=Padding.Empty};
+        guidedLibrary.Controls.Add(catalog);
+        var cards=new FlowLayoutPanel[GuidedDemo.Scenarios.Length];
+        
+        for(int i=0;i<cards.Length;i++){
+            int index=i;
+            var scenario=GuidedDemo.Scenarios[i];
+            var previewDemo=new GuidedDemo();previewDemo.Select(i);previewDemo.Seek(scenario.Steps.Length-1);
+            var preview=new DesignGraph(previewDemo.Model,scenario.Name);
+            var card=new FlowLayoutPanel{FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=false,
+                Height=248,Padding=new Padding(9),Margin=new Padding(5,0,7,10),BackColor=Redwood.Surface};
+            cards[i]=card;catalog.Controls.Add(card);
+            var thumb=new Panel{Height=125,BackColor=Redwood.Page,Cursor=Cursors.Hand,
+                AccessibleName=scenario.Name+" topology preview"};
+            card.Controls.Add(thumb);
+            thumb.Paint+=(sender,args)=>PaintEpisode(thumb,args,preview);
+            thumb.Click+=(sender,args)=>GuidedOpenEpisode(index);
+            var title=new Label{Text=scenario.Name.Substring(4),Font=new Font("Segoe UI",11,FontStyle.Bold),
+                Height=42,Margin=new Padding(3,5,3,0)};
+            card.Controls.Add(title);
+            card.Controls.Add(new Label{Text=EpisodeTopic(i)+"  •  "+DemoTime(scenario.Steps.Length-1)+" at 1x",
+                Height=23,ForeColor=Redwood.Muted,Margin=new Padding(3,0,3,0)});
+            guidedEpisodes[i]=Add(card,"Watch episode",()=>GuidedOpenEpisode(index),true);
+            guidedEpisodes[i].AccessibleName="Watch "+scenario.Name.Substring(4);
+        }
+        Note(guidedLibrary,"All episodes are offline simulations. Nothing is written to your saved projects or local virtual machines.");
+        guidedPlayer=new FlowLayoutPanel{Name="episode-player",FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=false,
+            Margin=Padding.Empty,Visible=false};
+        page.Controls.Add(guidedPlayer);
+        guidedLibraryBack=Add(guidedPlayer,"Back to episodes",GuidedShowLibrary);
+        guidedPlayer.Controls.Add(guidedTitle);
+        guidedPlayer.Controls.Add(guidedCanvas);
+        var timeline=SimLine(guidedPlayer);timeline.Controls.Add(guidedSeek);timeline.Controls.Add(guidedTime);
+        var toolbar=SimLine(guidedPlayer);
         guidedPlay=Add(toolbar,"Play",()=>{
-            if(guidedClock.Enabled){GuidedPause();return;}
-            if(guided.Index==guided.Steps.Length-1)GuidedGoto(0);
-            guidedClock.Start();guidedPlay.Text="Pause";
+            if(guidedClock.Enabled){GuidedPause();return;}GuidedStart();
         },true);
         guidedPrev=Add(toolbar,"Previous",()=>{GuidedPause();GuidedGoto(Math.Max(0,guided.Index-1));});
         guidedNext=Add(toolbar,"Next",()=>{GuidedPause();GuidedGoto(Math.Min(guided.Steps.Length-1,guided.Index+1));});
         Add(toolbar,"Restart",()=>{GuidedPause();GuidedGoto(0);});
         var speed=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=85,AccessibleName="Playback speed"};
         speed.Items.AddRange(new[]{ "0.5x","1x","2x" });speed.SelectedIndex=1;toolbar.Controls.Add(speed);
-        speed.SelectedIndexChanged+=(s,e)=>guidedClock.Interval=new[]{4400,2200,1100}[speed.SelectedIndex];
-        page.Controls.Add(guidedTitle);page.Controls.Add(guidedDetail);
-        var timeline=SimLine(page);timeline.Controls.Add(guidedSeek);timeline.Controls.Add(guidedCount);
-        page.Controls.Add(guidedCanvas);page.Controls.Add(guidedResult);
+        speed.SelectedIndexChanged+=(sender,args)=>guidedClock.Interval=new[]{4400,2200,1100}[speed.SelectedIndex];
+        guidedPlayer.Controls.Add(guidedGoal);guidedPlayer.Controls.Add(guidedDetail);guidedPlayer.Controls.Add(guidedCount);
+        guidedPlayer.Controls.Add(guidedResult);
         guidedResult.Font=new Font(FontFamily.GenericMonospace,9);
-        guidedChapters.Columns.Add("Chapter",65);guidedChapters.Columns.Add("Action",220);
-        page.Controls.Add(guidedChapters);FitTable(page,guidedChapters);
-        guidedChapters.SelectedIndexChanged+=(s,e)=>{if(!guidedRendering&&guidedChapters.SelectedIndices.Count==1){GuidedPause();GuidedGoto(guidedChapters.SelectedIndices[0]);}};
-        guidedSeek.ValueChanged+=(s,e)=>{if(!guidedRendering){GuidedPause();GuidedGoto(guidedSeek.Value);}};
-        guidedCanvas.Paint+=(s,e)=>{
+        guidedChapters.Columns.Add("Time",75);guidedChapters.Columns.Add("Chapter",350);
+        guidedChapters.AccessibleName="Episode chapters";
+        guidedPlayer.Controls.Add(guidedChapters);TableStyle(guidedChapters);
+        guidedChapters.SelectedIndexChanged+=(sender,args)=>{if(!guidedRendering&&guidedChapters.SelectedIndices.Count==1){GuidedPause();GuidedGoto(guidedChapters.SelectedIndices[0]);}};
+        guidedSeek.ValueChanged+=(sender,args)=>{if(!guidedRendering){GuidedPause();GuidedGoto(guidedSeek.Value);}};
+        guidedCanvas.Paint+=(sender,args)=>{
             if(guidedGraph==null)return;
-            e.Graphics.Clear(Redwood.Page);
+            args.Graphics.Clear(Redwood.Page);
             float scale=Math.Min((guidedCanvas.Width-8f)/guidedGraph.Width,(guidedCanvas.Height-8f)/guidedGraph.Height);
             if(scale<=0)return;
-            e.Graphics.TranslateTransform((guidedCanvas.Width-guidedGraph.Width*scale)/2f,4f);
-            e.Graphics.ScaleTransform(scale,scale);guidedGraph.Paint(e.Graphics);
+            args.Graphics.TranslateTransform((guidedCanvas.Width-guidedGraph.Width*scale)/2f,4f);
+            args.Graphics.ScaleTransform(scale,scale);guidedGraph.Paint(args.Graphics);
         };
-        Action fit=()=>guidedResult.Width=guidedCanvas.Width=Math.Max(610,page.ClientSize.Width-75);
-        page.Resize+=(s,e)=>fit();fit();
-        guidedClock.Tick+=(s,e)=>GuidedTick();
-        page.VisibleChanged+=(s,e)=>{if(!page.Visible)GuidedPause();else guidedCanvas.Invalidate();};
-        Disposed+=(s,e)=>guidedClock.Dispose();
-        guidedSelector.SelectedIndexChanged+=(s,e)=>{if(guidedSelector.SelectedIndex>=0)GuidedSelect(guidedSelector.SelectedIndex);};
+        Action fit=()=>{
+            int width=Math.Max(280,page.ClientSize.Width-page.Padding.Horizontal-32);
+            int columns=width>=900?3:width>=610?2:1,cardWidth=width/columns-12;
+            guidedLibrary.Width=guidedPlayer.Width=catalog.Width=width;
+            catalog.Height=((cards.Length+columns-1)/columns)*258;
+            guidedLibrary.Height=catalog.Height+120;
+            foreach(var card in cards){
+                card.Width=cardWidth;
+                int inner=Math.Max(120,cardWidth-card.Padding.Horizontal-7);
+                foreach(Control item in card.Controls)if(item is Panel||item is Label)item.Width=inner;
+            }
+            guidedCanvas.Width=guidedResult.Width=guidedChapters.Width=width-10;
+            guidedCanvas.Height=Math.Max(220,Math.Min(380,width/2));
+            guidedSeek.Width=Math.Max(125,width-125);
+            guidedChapters.Columns[1].Width=Math.Max(170,width-105);
+            foreach(var label in new[]{guidedGoal,guidedDetail,guidedTitle})label.MaximumSize=new Size(width-15,0);
+            guidedPlayer.Height=guidedCanvas.Height+520;
+        };
+        page.Resize+=(sender,args)=>fit();page.VisibleChanged+=(sender,args)=>{if(!page.Visible)GuidedShowLibrary();else {fit();guidedCanvas.Invalidate();}};
+        fit();
+        guidedClock.Tick+=(sender,args)=>GuidedTick();
+        Disposed+=(sender,args)=>guidedClock.Dispose();
         GuidedSelect(0);
     }
     void CheckGuidedDemo(){
         var old=sim.Source;int oldVms=machineRows.Count;string project=simName;
         Visit("simguided");
-        Expect(guided.Index==0,"guided begins empty");
-        guidedPlay.PerformClick();Expect(guidedClock.Enabled,"play");
+        Expect(guidedLibrary.Visible&&!guidedPlayer.Visible&&guidedEpisodes.All(b=>b.Visible),"watch opens episode library");
+        CaptureCloud("watch-library");
+        guidedEpisodes[0].PerformClick();
+        Expect(guided.Index==0&&guidedPlayer.Visible&&!guidedLibrary.Visible&&guidedClock.Enabled,"episode starts playing automatically");
         GuidedTick();Expect(guided.Index==1&&guided.Model.Nodes.Count==1,"auto advances and creates resource");
         guidedPlay.PerformClick();Expect(!guidedClock.Enabled,"pause");
         guidedSeek.Value=7;Expect(guided.Model.Events.Last().Contains("HTTP 200"),"healthy response");
@@ -210,15 +293,19 @@ partial class Manager {
         CaptureCloud("guided-demo");
         guidedPrev.PerformClick();Expect(guided.Index==10,"back");
         guidedSeek.Value=0;Expect(guided.Model.Nodes.Count==0,"rewind isolated model");
-        guidedSelector.SelectedIndex=1;Expect(guided.Index==0&&guided.Model.Nodes.Count==0,"scenario switch resets plan");
+        guidedLibraryBack.PerformClick();Expect(guidedLibrary.Visible&&!guidedClock.Enabled,"return to library pauses");
+        guidedEpisodes[1].PerformClick();Expect(guided.Index==0&&guided.Model.Nodes.Count==0&&guidedClock.Enabled,"scenario switch resets plan and autoplays");
         Expect(guidedSeek.Maximum==9&&guidedChapters.Items.Count==10,"scenario timeline and chapter list");
-        guidedSeek.Value=6;Expect(guided.Model.Events.Last().Contains("HTTP 503"),"network outage");
+        guidedSeek.Value=6;Expect(guided.Model.Events.Last().Contains("HTTP 503")&&!guidedClock.Enabled,"network outage and seek pauses");
         guidedSeek.Value=9;Expect(guided.Model.Events.Last().Contains("HTTP 200"),"network recovered");CaptureCloud("guided-routing");
-        guidedSelector.SelectedIndex=2;guidedSeek.Value=5;Expect(guided.Model.Events.Last().Contains("HTTP 200"),"redundant pool");
+        guidedLibraryBack.PerformClick();guidedEpisodes[2].PerformClick();
+        guidedChapters.SelectedItems.Clear();guidedChapters.Items[5].Selected=true;
+        Expect(guided.Index==5&&!guidedClock.Enabled,"chapter selection pauses and seeks");Expect(guided.Model.Events.Last().Contains("HTTP 200"),"redundant pool");
         guidedSeek.Value=7;Expect(guided.Model.Events.Last().Contains("HTTP 503"),"pool outage");CaptureCloud("guided-balancer");
         guidedSeek.Value=9;Expect(guided.Model.Events.Last().Contains("HTTP 200"),"pool recovered");
-        guidedSelector.SelectedIndex=0;
-        guidedPlay.PerformClick();Visit("simulation");Expect(!guidedClock.Enabled,"pause outside page");
+        guidedLibraryBack.PerformClick();guidedEpisodes[0].PerformClick();
+        Visit("simulation");Expect(!guidedClock.Enabled,"pause outside page");
+        Visit("simguided");Expect(guidedLibrary.Visible&&!guidedPlayer.Visible,"reopening Watch shows library");Visit("simulation");
         Expect(sim.Source==old&&simName==project&&machineRows.Count==oldVms,"existing labs and VMs unchanged");
         Console.WriteLine("OK guided playback, seeking, recovery and isolated state");
     }
