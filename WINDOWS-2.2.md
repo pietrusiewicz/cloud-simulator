@@ -10,7 +10,7 @@ This is a Windows x64 release candidate. It passed integration tests under Mono/
    `Get-FileHash .\CloudSimulator-Setup-2.2.0-x64.exe -Algorithm SHA256`
 
 3. Run the installer on Windows 10 or 11 x64 with .NET Framework 4.8. The first setup needs internet access to download the local QEMU runtime if no compatible installation is available. The installer does not have a Windows Authenticode signature.
-4. Launch Cloud Simulator and choose **Lab**. The Lab start screen offers **Practice** and **Watch**. Choose Open practice to build and diagnose; Templates, NOC incidents and Instances are direct shortcuts. Choose Watch a demo to open the guided player. The Lab start button in the sidebar returns to the chooser. Career remains separate.
+4. Launch Cloud Simulator and choose **Lab**. The Lab start screen offers **Practice** and **Watch**. Choose Open practice to build and diagnose; Templates, NOC incidents and Instances are direct shortcuts. Choose Browse episodes to open the Watch library. The Lab start button in the sidebar returns to the chooser. Career remains separate.
 5. In Practice, enter a new project name and choose Open / new. Import one .lab file at a time in Project plan. Preview and apply. Use separate projects for each example.
 
 ## Try a store outage
@@ -25,7 +25,7 @@ Load tests model /index requests locally. They send no packets. The model assume
 
 ## Guided demo (release candidate)
 
-Choose Lab → Watch a demo and select an original scenario: Web application & outage; Subnets & routing; or Load balancer & availability. These demonstrate application dependencies, two-way subnet routing and instance availability respectively. Press Play to follow setup, checks, an incident and verified recovery. Switching scenarios resets playback, not your saved project. Play/pause, speed, previous/next, timeline and chapter selection control playback. Leaving the page pauses it.
+Choose Lab → Browse episodes and select an episode card: Web application & outage; Subnets & routing; or Load balancer & availability. Cards show simulated topology, topic and nominal runtime. Selecting an episode autoplays setup, checks, an incident and verified recovery. Play/pause, speed, previous/next, timeline and timestamped chapter selection control playback. Back to episodes stops playback, and leaving Watch pauses it and returns to the library. Every episode uses a fresh isolated project; your saved labs and local VMs remain unchanged.
 
 The demo replays a separate in-memory plan through the same simulation engine. It does not open or save a .lab project, touch local VMs, or connect to a real cloud. Its HTTP 200/503 results are simulated checks, not real requests; the simplified /24 route model is not a complete OCI VCN implementation.
 
