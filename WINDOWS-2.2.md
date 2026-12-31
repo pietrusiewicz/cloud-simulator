@@ -1,6 +1,6 @@
 # Cloud Simulator 2.2.0 · Windows x64
 
-This is a Windows x64 release candidate. It passed integration tests under Mono/QEMU and native Windows 11 Sandbox installation and UI tests with a verified compatible QEMU runtime. A first online runtime download, physical-display scaling at multiple resolutions and the signed automatic update/restart path remain separate validation items.
+This is a Windows x64 release candidate. The Watch episode-library build passed integration tests under Mono/QEMU and native Windows 11 model/CLI checks. The preceding Practice/Watch build passed Windows 11 Sandbox installer and UI tests with a verified compatible QEMU runtime; the new episode-library installer/UI Sandbox check is pending. A first online runtime download, physical-display scaling at multiple resolutions and the signed automatic update/restart path remain separate validation items.
 
 ## Install
 

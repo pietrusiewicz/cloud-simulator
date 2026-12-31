@@ -12,7 +12,7 @@ A local infrastructure lab for learning cloud networking and virtual machines wi
 
 - Build virtual cloud networks with subnets, instances, disks and gateways.
 - Explore communication between Linux instances and the effects of route changes.
-- Use **Lab** mode for free-form infrastructure experiments or **Career** mode for guided tasks and exercises.
+- Use **Lab** mode for free-form infrastructure experiments (Practice) or watch self-playing infrastructure episodes (Watch); **Career** mode offers guided tasks and exercises.
 
 ## Downloads
 
@@ -20,7 +20,7 @@ The existing [Cloud Simulator project page](https://pietrusiewicz.github.io/clou
 
 ## Development
 
-This repository now contains the application source. The Windows source is the **2.2.0 release candidate**, tested under Mono/QEMU and in native Windows 11 Sandbox with a verified compatible QEMU runtime. See the [release notes and validation](RELEASE-2.2.0.md). A first online runtime download, physical-display scaling and signed automatic updates remain separate checks. The Linux ARM64 desktop prototype is **0.0.1**. Existing public downloads and update endpoints remain on the project page.
+This repository now contains the application source. The Windows source is the **2.2.0 release candidate**, with the new episode library tested under Mono/QEMU and native Windows 11 model/CLI checks. The preceding build passed native Windows 11 Sandbox with a verified compatible QEMU runtime; the latest native Sandbox installer/UI check is pending. See the [release notes and validation](RELEASE-2.2.0.md). A first online runtime download, physical-display scaling and signed automatic updates remain separate checks. The Linux ARM64 desktop prototype is **0.0.1**. Existing public downloads and update endpoints remain on the project page.
 
 | Location | Purpose |
 | --- | --- |
